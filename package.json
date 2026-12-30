@@ -1,0 +1,7 @@
+{
+  "name": "split-desktop-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node tests/mixer.cjs" },
+  "devDependencies": { "playwright": "1.66.1" }
+}

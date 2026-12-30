@@ -1,0 +1,20 @@
+SPLIT 1.0   |   Windows quick start
+
+Open SPLIT from Start. Begin with low volume.
+
+With one stereo headset, choose Split earbuds. In Live tabs, choose a different browser tab for each ear and enable Share tab audio each time. Start both players. Pause both before releasing them. Ending sharing restores the original browser audio, even if muted inside SPLIT.
+
+With two separate Windows outputs, select Two headphones. Choose A and B and then share two tabs. To check the outputs first, open WAV files and select Play demo. The left voice should play through A and the right through B. Stop the demo before sharing tabs.
+
+Live tab shortcuts when SPLIT has focus
+  1 or 2    Toggle a source mute
+  M         Toggle both live sources while preserving individual mutes
+  S         Swap the two live sources between ears
+  C         Toggle compact view (also works in WAV files)
+
+Choose the browser name to switch browsers. Use Choose browser.cmd if the saved browser cannot open SPLIT. Device support varies. Two Bluetooth devices must be available as independent stereo playback devices.
+
+Optional YouTube controls
+In Brave, open brave://extensions and enable Developer mode. Select Load unpacked and choose the MediaControls folder beside SPLIT.exe. Refresh YouTube and YouTube Music tabs and restart SPLIT. Only load one copy. Remove the extension separately in your browser when uninstalling.
+
+The live interface uses a browser window connected to a local Windows helper. Keep the window open during playback. Local WAV and two-output audio may cross the loopback interface. SPLIT does not upload or record streams.

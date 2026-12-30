@@ -1,0 +1,87 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="SPLIT  /  Audio mixer" Width="840" Height="808" MinWidth="690" MinHeight="480" WindowStartupLocation="CenterScreen"
+ Background="#F2F5F6" FontFamily="Segoe UI" FontSize="14" Foreground="#152E37" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="17,9"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#E7EFF0"/>
+   <Setter Property="Foreground" Value="#173742"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".6"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="21"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+ </Window.Resources>
+ <DockPanel Background="#F2F5F6">
+  <Border DockPanel.Dock="Top" Background="#102B34" Padding="30,17">
+   <DockPanel>
+    <Path Stroke="#65E6CD" StrokeThickness="4" Data="M2,12 V22 M10,5 V29 M18,0 V34 M26,8 V26 M34,13 V21" Margin="0,0,14,0"/>
+    <TextBlock Foreground="White" FontSize="24" FontWeight="Bold" Text="SPLIT"/>
+    <TextBlock Foreground="#B1CCD1" Text="WINDOWS AUDIO    /    0.4" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"/>
+   </DockPanel>
+  </Border>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="30,20">
+    <Border Background="#DEFAF1" Padding="16,12" CornerRadius="10" Margin="0,0,0,15">
+     <DockPanel>
+      <Button Name="Browser" DockPanel.Dock="Right" Content="Choose browser" Background="#007464" Foreground="White" Margin="8,0,0,0"/>
+
+      <StackPanel>
+       <TextBlock Text="Live tab mixer" FontSize="18" FontWeight="SemiBold"/>
+       <TextBlock Text="Open in the browser playing both tabs. Uses browser output." TextWrapping="Wrap"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Name="Refresh" Content="Refresh" Margin="12,0,0,0"/>
+     <TextBlock Text="Output device" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,16,0"/>
+     <ComboBox Name="Devices" VerticalContentAlignment="Center" Padding="9,6" AutomationProperties.Name="Output device"/>
+    </DockPanel>
+    <Border Background="White" Padding="22,17" Margin="0,18,0,16" CornerRadius="13">
+     <StackPanel>
+      <TextBlock Style="{StaticResource Title}" Text="Earbud split"/>
+      <TextBlock Text="Choose one WAV file per ear. Use stereo headphones with mono audio turned off." Foreground="#506770" Margin="0,4,0,15" TextWrapping="Wrap"/>
+      <UniformGrid Columns="2">
+       <Border Background="#DEFAF1" Padding="16" CornerRadius="9" Margin="0,0,6,0">
+        <StackPanel>
+         <DockPanel><Button DockPanel.Dock="Right" Background="White" Name="PickL" Content="Choose WAV" Padding="12,6"/>
+          <TextBlock Text="L   /   Left ear" FontWeight="Bold" Foreground="#006855" VerticalAlignment="Center"/></DockPanel>
+         <TextBlock Name="FileL" Text="No file selected" TextTrimming="CharacterEllipsis" Margin="0,10"/>
+         <Slider Name="GainL" Maximum="100" Value="25" AutomationProperties.Name="Left volume"/>
+        </StackPanel>
+       </Border>
+       <Border Background="#F0EAFE" Padding="16" CornerRadius="9" Margin="6,0,0,0">
+        <StackPanel>
+         <DockPanel><Button DockPanel.Dock="Right" Background="White" Name="PickR" Content="Choose WAV" Padding="12,6"/>
+          <TextBlock Text="R   /   Right ear" FontWeight="Bold" Foreground="#6642A2" VerticalAlignment="Center"/></DockPanel>
+         <TextBlock Name="FileR" Text="No file selected" TextTrimming="CharacterEllipsis" Margin="0,10"/>
+         <Slider Name="GainR" Maximum="100" Value="25" AutomationProperties.Name="Right volume"/>
+        </StackPanel>
+       </Border>
+      </UniformGrid>
+      <DockPanel Margin="0,15,0,0">
+       <Button Name="Play" Content="Play split" Background="#007464" Foreground="White" IsEnabled="False"/>
+       <Button Name="Stop" Content="Stop" Margin="8,0,14,0" IsEnabled="False"/>
+       <TextBlock Name="Status" Text="Choose both files to begin." VerticalAlignment="Center" TextWrapping="Wrap"/>
+      </DockPanel>
+     </StackPanel>
+    </Border>
+    <Border Background="White" Padding="22,17" CornerRadius="13">
+     <StackPanel>
+      <TextBlock Style="{StaticResource Title}" Text="App mixer"/>
+      <TextBlock Text="These controls change Windows session volumes on the selected device. Refresh to rescan." Foreground="#506770" Margin="0,4,0,8" TextWrapping="Wrap"/>
+      <StackPanel Name="Rows"/>
+      <TextBlock Name="Notice" TextWrapping="Wrap" Foreground="#855022"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Window>

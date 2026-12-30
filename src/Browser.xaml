@@ -1,0 +1,51 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="SPLIT  /  Choose browser" Width="540" SizeToContent="Height" ResizeMode="NoResize"
+ WindowStartupLocation="CenterScreen" Topmost="True" FontFamily="Segoe UI" FontSize="14" Background="#15161A" Foreground="#F6F6FA">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="#303139"/>
+   <Setter Property="Foreground" Value="#F6F6FA"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".84"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+ <StackPanel>
+  <Border Background="#1E1F25" Padding="24,16">
+   <DockPanel>
+    <Path Stroke="#FFDA69" StrokeThickness="4" Data="M2,12 V22 M10,5 V29 M18,0 V34 M26,8 V18 M34,13 V21" Margin="0,0,14,0"/>
+    <TextBlock Foreground="White" FontSize="24" FontStyle="Italic" FontWeight="Black" Text="SPLIT"/>
+    <TextBlock Text="LIVE TABS" Foreground="#BA9DFF" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+  <StackPanel Margin="24">
+   <TextBlock Text="Choose your browser" FontSize="23" FontWeight="SemiBold"/>
+   <TextBlock Text="Pick the browser that plays your videos." Margin="0,3,0,17"/>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Name="Browse" Padding="14,7" Content="Browse…" Margin="10,0,0,0"/>
+    <ComboBox Name="Choices" Foreground="#15161A" AutomationProperties.Name="Browser" VerticalContentAlignment="Center" Padding="8"/>
+   </DockPanel>
+   <TextBlock Name="PathLabel" TextWrapping="Wrap" FontSize="12" Foreground="#ABADB8" Margin="0,7,0,14"/>
+   <Border Background="#25262D" CornerRadius="8" Padding="12">
+    <TextBlock Name="Detail" TextWrapping="Wrap" Text="Browse to your browser's executable to continue."/>
+   </Border>
+   <CheckBox Name="Remember" IsChecked="True" Foreground="White" Content="Remember for SPLIT only" Margin="0,18"/>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Name="Launch" Background="#FFDA69" Foreground="#14151A" IsDefault="True" IsEnabled="False" Padding="18,9" Content="Open SPLIT"/>
+    <Button IsCancel="True" HorizontalAlignment="Left" Padding="18,9" Content="Cancel"/>
+   </DockPanel>
+  </StackPanel>
+ </StackPanel>
+</Window>

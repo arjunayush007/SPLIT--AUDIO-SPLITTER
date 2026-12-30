@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "SPLIT Media Controls",
+  "description": "Control playback in a shared YouTube or YouTube Music tab from the local SPLIT mixer.",
+  "version": "0.5.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "background": {"service_worker":"worker.js"},
+  "content_scripts": [
+    {"matches":["http://127.0.0.1/*"],"js":["bridge.js"],"run_at":"document_end"},
+    {"matches":["https://www.youtube.com/*","https://music.youtube.com/*"],"js":["player.js"],"run_at":"document_start"}
+  ]
+}

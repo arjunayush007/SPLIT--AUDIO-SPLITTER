@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="split-mixer" content="1.0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' ws://127.0.0.1:*; worker-src 'self'; base-uri 'none'; form-action 'none'; img-src data:">
+<title>SPLIT · Audio mixer</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1b20;--border:#303137;--text:#f6f6fa;--dim:#a3a5b0;--ink:#ffda69;--tone:255 218 105;--soft:#25262d}
+body{margin:0;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--text);background:var(--bg);min-height:100vh}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.6vw,34px);font-weight:650;letter-spacing:-1.15px;line-height:1.22}
+h2{font-size:19px;letter-spacing:-.35px;font-weight:600;display:flex;align-items:center;gap:12px}
+p{color:var(--dim)}button,select,input{font:inherit;color:inherit;accent-color:var(--ink)}
+button,select{cursor:pointer;background:var(--soft);border:1px solid #ffffff10;border-radius:10px;font-weight:600;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .16s,filter .16s,transform .12s}
+button:hover:not(:disabled){filter:brightness(1.15)}button:active:not(:disabled){transform:scale(.975)}
+button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+svg{flex:none;vertical-align:middle}svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{border-bottom:1px solid #292a30;background:#15161a}
+.bar,main{width:min(100% - clamp(32px,8vw,92px),1060px);margin:auto}
+.bar,.row,nav,.brand,.strap,.status,summary{display:flex;align-items:center}.bar,.row,.strap{justify-content:space-between;gap:14px}
+.bar{min-height:74px}.brand{gap:10px;font:italic 900 24px "Segoe UI",sans-serif;letter-spacing:1.3px}
+nav{gap:6px}nav button{padding:10px 15px;color:#a7a8b3;background:transparent;border-color:transparent;white-space:nowrap}
+nav button:hover{background:#212228}nav button[aria-pressed=true]{background:#2b2c33;color:#fff;border-color:#393a42;box-shadow:0 2px 4px #0002}
+nav button[aria-pressed=true] svg{color:var(--ink)}
+#browser{font-size:13px;background:#1c1d22;border-color:#37383e;padding:9px 13px;max-width:195px}
+#browser span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#browser svg:last-child{width:14px;color:#afaeba}
+main{padding-block:clamp(26px,5vh,54px) 22px}.intro p,#sub{margin-top:7px;font-size:15px}
+#stop,.release{white-space:nowrap;background:transparent;border-color:#41424b;color:#e1e1e7}
+#stop:disabled{opacity:.61}.release{font-size:13px;padding:6px 11px}
+#alert:not(:empty){padding:12px 16px;margin-bottom:16px;border:1px solid #7d5334;border-radius:9px;color:#ffd9a8;background:#30251d}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,26px);margin:28px 0 18px}
+article{background:var(--panel);border-radius:20px;border:1px solid #33343b;min-width:0;padding:clamp(18px,2.8vw,30px);box-shadow:0 7px 22px #0002,inset 0 1px #ffffff04}
+section article+article{--ink:#ba9dff;--tone:186 157 255}
+article b{display:grid;place-items:center;font-size:16px;color:var(--ink);background:rgb(var(--tone)/.1);border:1px solid rgb(var(--tone)/.16);border-radius:10px;width:36px;height:36px}
+article .head{height:38px}.status{font-size:12px;font-weight:500;color:#b1b2bd;gap:7px}.status:before,#remote:before{content:"";display:block;flex:none;width:6px;height:6px;border-radius:50%;background:#80818b}
+.visual{position:relative;isolation:isolate;overflow:hidden;height:clamp(142px,23vh,220px);display:grid;place-items:center;margin:8px -8px 0;color:var(--ink);background:radial-gradient(ellipse closest-side,rgb(var(--tone)/.12),transparent 100%)}
+.visual:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgb(var(--tone)/.23) .85px,transparent .95px);background-size:11px 11px;mask-image:radial-gradient(ellipse,#000 18%,transparent 74%);z-index:-1}
+.art{width:100%;height:100%;position:absolute;overflow:visible}
+article+article .art{transform:scaleX(-1)}
+.state{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px;text-align:center;font-weight:600;min-height:24px;color:#dadbe3}
+#live article:not(.linked) .state{color:#aaabb5;font-weight:400;font-size:14px}
+.linked .state{height:44px}.linked .art,.linked .status,.linked .pick,article:not(.linked) .release{display:none}
+canvas{width:100%;height:100%;position:absolute;display:none}.linked canvas{display:block}.linked .visual{height:clamp(78px,13vh,132px)}
+.track{height:3px;border-radius:8px;overflow:hidden;background:#34353d;margin:19px 0}
+.track i{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:var(--ink)}
+article:not(.linked) .track{background:#2e2f36;height:1px;margin:20px 0}
+label{display:block}label .row{font-size:13px;font-weight:500;color:#d4d4de}
+.volume{display:flex;align-items:center;gap:8px}.volume svg{color:var(--dim)}
+output{font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px;font-weight:600}
+input[type=range]{appearance:none;cursor:pointer;display:block;background:transparent;width:100%;margin:8px 0 0;height:22px}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:10px;background:linear-gradient(to right,var(--ink) var(--fill,25%),#393a43 var(--fill,25%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px rgb(var(--tone)/.11),0 2px 6px #0004;margin-top:-5px}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px rgb(var(--tone)/.18)}
+.pick,#play{background:var(--ink);color:#17151b;font-weight:650;border:0}
+.pick{width:100%;margin-top:21px;padding:13px;font-size:15px;border-radius:11px}
+.transport{display:flex;align-items:center;justify-content:center;gap:17px;margin-top:14px}
+.transport button{width:42px;height:42px;padding:0;border-radius:50%;background:#292a32}
+.transport button.toggle{background:var(--ink);color:#19171c;width:50px;height:50px}
+.transport svg{fill:currentColor;stroke:none;width:20px;height:20px}
+.feedback{text-align:center;font-size:12px;min-height:18px;margin-top:6px}
+#info{display:flex;align-items:center;gap:9px;font-size:13px}
+#remote{display:flex;gap:9px;align-items:center;color:#b8bac4;font-size:13px}
+#remote.ready:before{background:#6ddfb0;box-shadow:0 0 0 4px #6ddfb015}
+#remote:not(.ready):before{background:#ffda69}.strap{margin-top:24px;padding-top:18px;border-top:1px solid #2b2c32}
+summary{color:#bfc0cc;cursor:pointer;gap:7px;font-size:13px;list-style:none;white-space:nowrap}
+details p{margin-top:12px;max-width:75ch}details[open]{width:100%}.strap:has(details[open]){flex-wrap:wrap}
+footer{font-size:12px;color:#888994;display:flex;align-items:center;gap:6px;margin-top:15px}
+footer .icon{width:14px}footer span{margin-left:auto;letter-spacing:1px}
+.device{margin-top:24px}.device select{min-width:0;flex:1;background:#1d1e23;border:1px solid #35363f}
+#wav .state{margin:6px 0 20px}#wav .visual{height:clamp(90px,16vh,160px)}#wav .status{display:none}
+#apps{margin:22px 0}.session{border-radius:14px;display:grid;grid-template-columns:minmax(110px,1fr) 2fr 48px 100px;gap:16px;align-items:center;padding:17px 20px;margin-bottom:10px}
+.session input[type=range]{margin:0}.session span{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;font-weight:600}
+.session button{font-size:13px;padding:8px}.session span svg{color:var(--dim)}
+@media(max-width:810px){nav button{padding:9px;font-size:13px}.bar{gap:6px}.brand{font-size:21px}.brand svg{width:28px}#browser{max-width:124px;padding:8px}nav{gap:0}}
+@media(max-width:700px){.bar{flex-wrap:wrap;padding:12px 0 10px}.bar nav{order:3;width:100%;margin-top:5px}.bar nav button{flex:1;padding:8px 2px}.intro p,#sub{font-size:14px}.intro{align-items:start}.intro h1{font-size:26px}.visual{height:128px}#stop{font-size:12px;padding:9px}section{margin-top:19px}.session{grid-template-columns:1fr 1.2fr 38px 72px;gap:9px;padding:12px}.session span svg{display:none}}
+@media(max-width:560px){section{grid-template-columns:1fr}nav svg.icon{display:none}.strap{align-items:start;flex-direction:column}.session{grid-template-columns:1fr 70px}.session input{grid-column:1;grid-row:2}.session output{text-align:right}.intro p{font-size:13px}#stop svg{display:none}.visual{height:112px}}
+@media(max-height:720px) and (min-width:701px){main{padding-top:19px}.bar{min-height:61px}section{margin:17px 0 14px}.visual{height:126px}article{padding:18px 23px}.strap{margin-top:14px;padding-top:12px}.linked .visual{height:66px}.pick{margin-top:13px}}
+@media(min-width:561px){
+  #live section article{display:flex;flex-direction:column}
+  #live .linked .visual{height:calc(clamp(142px,23vh,220px) - 20px)}
+  #live .transport{margin-top:10px}
+  #live .feedback{margin-top:3px}
+  #live .pick{margin-top:25px}
+}
+@media(max-height:720px) and (min-width:701px){#live .linked .visual{height:106px}#live .pick{margin-top:20px}.bar{min-height:64px}}
+@media(min-width:701px) and (max-height:825px){.strap{margin-top:17px;padding-top:14px}main{padding-top:25px;padding-bottom:10px}section{margin:22px 0 15px}}
+@media(max-width:370px){nav button{font-size:12px}#browser{max-width:110px}.intro{flex-wrap:wrap}}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:10px}#time{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim)}
+#message{margin-top:10px}progress{display:block;margin-top:12px;height:6px;width:100%}
+#wav .pick{position:relative}#wav .pick input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#wav .pick:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.routes{margin-bottom:20px;flex-wrap:wrap}.modes{display:flex;gap:4px;padding:4px;background:#1c1d22;border:1px solid var(--border);border-radius:13px}
+.modes button{border:none;font-size:14px;background:none;color:#b8bac5;padding:9px 16px}
+.modes [aria-pressed=true]{background:#383944;color:white;box-shadow:0 2px 4px #0002;opacity:1}
+.outputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.outputs label{display:flex;align-items:center;gap:10px;padding:5px 10px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.outputs b{color:var(--ink);padding-left:6px}.outputs label+label b{color:#ba9dff}
+.outputs select{background:var(--panel);border:none;font-size:14px;min-width:0;flex:1;text-overflow:ellipsis;padding:9px 3px}
+#routeStatus,#lockReason{font-size:13px;margin:9px 0 18px;color:#bbc0ce}
+#routeStatus.warn,.failure{color:#ffbd81}#rescan{font-size:13px;padding:8px 12px}
+body.dual main{padding-top:20px}body.dual section{margin-top:16px}
+body.dual .visual{height:115px}body.dual #live .linked .visual{height:95px}
+body.dual h1{font-size:26px}.failure{margin-top:7px;text-align:center;font-size:13px}
+@media(max-width:650px){.outputs{grid-template-columns:minmax(0,1fr);gap:8px}.routes{gap:8px}.modes button{padding:9px 11px}}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button,#rescan,.mute{font-size:13px;padding:9px 12px;border-radius:9px;white-space:nowrap}
+.tools button[aria-pressed=true],.mute[aria-pressed=true]{background:#ffda6917;border-color:#ffda6955;color:var(--ink)}
+#live .volume{position:relative}.mute{margin-left:auto;font-size:12px;gap:6px;padding:4px 9px;background:transparent;color:#c7c8d1}
+.mute .icon{width:15px;height:15px}.mute[aria-pressed=true]{background:rgb(var(--tone)/.1);border-color:rgb(var(--tone)/.32)}
+#live output{min-width:38px;text-align:right}
+kbd{padding:1px 6px;background:#33343d;color:white;border:1px solid #454751;border-radius:4px}
+#live .intro{flex-wrap:wrap}#live .intro p{font-size:14px}
+body.compact main{padding-top:14px}body.compact .bar{min-height:56px}
+body.compact .routes{margin-bottom:12px}body.compact .intro h1,body.compact #instructions,body.compact .visual,body.compact #lockReason,body.compact #sub,body.compact #heading,body.compact footer{display:none}
+body.compact #live .intro>div:first-child{display:none}
+body.compact article{padding:14px 16px;border-radius:13px}
+body.compact section{margin:12px 0;gap:12px}
+body.compact .state{margin:10px 0 0;text-align:left}body.compact .track{margin:10px 0}
+body.compact #live .pick,body.compact .pick{margin-top:8px;padding:10px}
+body.compact .transport{margin-top:6px}body.compact .transport .toggle{height:38px;width:38px}
+body.compact .transport button{height:33px;width:33px}
+body.compact .strap{margin-top:12px;padding-top:10px}
+body.compact .device{margin-top:10px}body.compact h2{font-size:16px}
+body.compact #routeStatus{margin:5px 0 10px}
+@media(max-width:930px){.tools button,#rescan{font-size:12px;padding:8px 10px}.tools button .icon{width:15px}.intro{gap:10px}}
+@media(max-width:760px){.tools{gap:5px}.tools button .icon{display:none}.routes{gap:8px}.modes button{padding:9px 10px}.tools button,#rescan{padding:8px}}
+@media(max-width:490px){#live .tools button{font-size:12px;padding:7px}.modes button{font-size:13px}.routes{flex-wrap:wrap}.mute{padding:4px 7px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(min-width:701px) and (max-height:880px){
+  main{padding-top:20px;padding-bottom:12px}.routes{margin-bottom:16px}
+  #live section{margin-top:17px;margin-bottom:13px}
+  #live .visual{height:clamp(100px,19vh,165px)}
+  #live .linked .visual{height:clamp(80px,calc(19vh - 20px),145px)}
+  #live article{padding:20px 24px}
+  #live .strap{margin-top:13px;padding-top:12px}
+  #live .pick{margin-top:16px}
+  #live article:not(.linked) .track{margin:15px 0}
+  footer{margin-top:10px}
+}
+</style></head>
+<body><header><div class="bar">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke-width="4.4" stroke-linecap="round" transform="skewX(-11) translate(4 0)"><path stroke="#ffda69" d="M3 15v7M10 8v20M17 4v28"/><path stroke="#ba9dff" d="M24 10v16M31 15v7"/></g></svg>SPLIT</div>
+<nav aria-label="Mixer views"><button aria-pressed="true" data-icon="tabs">Live tabs</button><button aria-pressed="false" data-icon="wav">WAV files</button><button aria-pressed="false" data-icon="mixer">Windows mixer</button></nav>
+<button id="browser" title="Change browser" aria-label="Change browser"><span>Browser</span></button></div></header>
+<main><div id="alert" role="alert"></div>
+<div id="routing">
+ <div class="row routes">
+  <div class="modes" role="group" aria-label="Listening mode">
+   <button id="ears" aria-pressed="true">Split earbuds</button>
+   <button id="headphones" aria-pressed="false">Two headphones</button>
+  </div>
+  <div class="tools"><button id="rescan" hidden data-icon="refresh">Refresh outputs</button><button id="compact" data-icon="compact" aria-pressed="false" title="Toggle compact view (C)">Compact</button></div>
+ </div>
+ <div id="destinations" hidden>
+  <div class="outputs">
+   <label><b>A</b><select aria-label="Output A"></select></label>
+   <label><b>B</b><select aria-label="Output B"></select></label>
+  </div>
+  <p id="routeStatus" role="status"></p>
+ </div>
+ <p id="lockReason" hidden>Pause and release both tabs, then stop file playback to switch modes.</p>
+</div>
+<div id="live">
+<div class="row intro"><div><h1>Live mixer</h1>
+<p id="instructions">Choose a different tab for each ear and enable <em>Share tab audio</em>.</p></div>
+<div class="tools">
+<button id="swap" title="Move the live sources to opposite ears (S)" disabled data-icon="swap">Swap ears</button>
+<button id="quiet" title="Mute both live sources (M)" aria-pressed="false" data-icon="quiet"><span>Mute both</span></button>
+<button id="stop" disabled data-icon="unlink">Release both</button>
+</div></div>
+<section aria-label="Live channels"></section>
+<template><article>
+<div class="row head"><h2><b></b><span></span></h2><span class="status">Idle</span><button class="release" disabled>Release</button></div>
+<div class="visual" aria-hidden="true"><canvas></canvas></div>
+<p class="state" role="status">Waiting for a tab</p><div class="track"><i></i></div>
+<label><span class="row"><span class="volume">Volume</span><output>25%</output></span><input type="range" min="0" max="100" value="25"></label>
+<button class="pick"></button>
+</article></template>
+<p id="info" role="status">Pause your tabs before releasing them. Their normal volume will return.</p>
+<div class="strap"><div id="remote" role="status">Checking playback controls…</div>
+<details><summary data-icon="help">Help &amp; shortcuts</summary>
+<p>With Live tabs open, press <kbd>1</kbd> or <kbd>2</kbd> to mute a source, <kbd>M</kbd> for both, <kbd>S</kbd> to swap ears, or <kbd>C</kbd> for compact view. Shortcuts only work while this window has focus. Muting keeps the player running.</p>
+<p>Choose a browser tab, turn on Share tab audio and click Share. Keep SPLIT open. Brave asks for video and audio together. SPLIT uses the audio and never displays, records or uploads the video.</p>
+<p>Split earbuds mixes each tab down to one ear on your browser output. Two headphones sends each tab in stereo to a separate Windows output over a local connection. You can also use speakers. Bluetooth latency can vary between devices.</p>
+<p>Refresh existing YouTube tabs after installing SPLIT Media Controls. Previous and Next depend on the player and its queue. Pause keeps your place. Release ends sharing, so use it before navigating elsewhere.</p>
+<p>For a silent channel, check the source player, its volume and the tab sharing settings. Some protected streams cannot be shared.</p>
+</details></div>
+</div>
+<div id="native" hidden>
+<h1 id="heading"></h1><p id="sub"></p>
+<div class="row device"><select aria-label="Windows output"></select><button id="refresh" data-icon="refresh">Refresh</button></div>
+<div id="wav"><section aria-label="WAV channels"></section>
+<div class="row actions"><button id="play">Play split</button><button id="demo">Play demo</button><span id="time"></span></div>
+<progress hidden id="progress" aria-label="Playback progress" max="1" value="0"></progress>
+<p role="status" id="message"></p></div>
+<div id="sessions" hidden><div id="apps"></div><p id="notice"></p></div>
+</div>
+<footer data-icon="lock">Audio processed locally <span>SPLIT &nbsp; 1.0</span></footer>
+</main><script src="tabs.js"></script><script src="desktop.js"></script></body></html>

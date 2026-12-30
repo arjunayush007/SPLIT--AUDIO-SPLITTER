@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+<title>SPLIT · Tab mixer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#122f38;font:16px/1.5 "Segoe UI",sans-serif}
+main,header>div{max-width:930px;margin:auto;padding:0 24px}header{background:#102b34;color:white}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{padding-block:17px}strong{font-size:23px;display:flex;gap:12px;align-items:center}
+small{letter-spacing:2px;font-size:12px;color:#a8c8cc;font-weight:600}h1{font-size:36px;letter-spacing:-1px;margin:30px 0 4px}
+p{margin:0;color:#48606a}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0 16px}
+article,aside{background:white;border-radius:18px;padding:22px;border:1px solid #dce6e8;min-width:0}
+article{--ink:#006d5c;--tint:#dff9f1}article+article{--ink:#6745a5;--tint:#efeaff}
+h2{font-size:21px;margin:0;display:flex;align-items:center;gap:12px}b{color:var(--ink);background:var(--tint);border-radius:12px;padding:8px 15px}
+button{cursor:pointer;border:0;background:#e6edef;color:#193943;padding:11px 16px;border-radius:9px;font:600 15px "Segoe UI"}
+button:hover{filter:brightness(.94)}button:disabled{opacity:.45;cursor:default}
+.pick{background:var(--ink);color:white;width:100%;margin-top:20px;padding:14px}
+.state{font-size:14px;margin:22px 0 10px;min-height:42px;overflow-wrap:anywhere}
+.track{height:9px;background:#edf1f3;border-radius:4px;overflow:hidden;margin-bottom:24px}
+i{display:block;width:100%;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+input{accent-color:var(--ink);width:100%;margin:15px 0 0;cursor:pointer}
+output{font-weight:600;color:var(--ink)}aside{font-size:14px;margin:18px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:8px}
+#info{font-size:14px}#stop{white-space:nowrap}footer{margin-bottom:24px;font-size:13px;color:#536871}
+@media(max-width:650px){section{grid-template-columns:1fr}h1{font-size:29px}main{padding:0 14px}}
+</style></head>
+<body><header><div><strong><svg width="36" height="34" aria-hidden="true"><path stroke="#65e6cd" stroke-width="4" d="M2 12v10M10 5v24M18 0v34M26 8v18M34 13v8"/></svg>SPLIT</strong><small>TAB MIXER &nbsp; / &nbsp; 0.2</small></div></header>
+<main><h1>One tab per ear</h1>
+<p>Open two videos or YouTube Music in this browser. Choose a different <strong style="display:inline;font-size:inherit">tab</strong> for each ear, enable <em>Share tab audio</em> and click Share. Keep this mixer open.</p>
+<section></section>
+<template><article>
+<div class="row"><h2><b></b><span></span></h2><button class="release" disabled>Release</button></div>
+<p class="state" role="status">Waiting for a tab</p><div class="track"><i></i></div>
+<label><span class="row">Volume <output>25%</output></span><input type="range" min="0" max="100" value="25"></label>
+<button class="pick"></button>
+</article></template>
+<div class="row"><p id="info" role="status">Pause the source tabs before releasing them. Their normal volume will return.</p><button id="stop" disabled>Release both</button></div>
+<aside><details><summary>How it works and what the browser shares</summary>
+<p>The browser asks to share video and audio. SPLIT only connects the audio to your headphones. It does not display, record or upload either stream. Sharing follows the selected tab, even when you navigate. Release it before browsing elsewhere.</p>
+<p>Each source is mixed down to mono. One volume control feeds the left channel, the other feeds the right. Output follows the browser’s playback device. Keep Windows mono audio off.</p>
+<p>Start playback in both tabs. If a meter stays flat, check tab audio sharing, the player volume and whether playback paused. Some protected streams cannot be shared. If the original plays in both ears, release both and try Chrome with stereo headphones.</p>
+</details></aside>
+<footer>Local audio processing &nbsp;·&nbsp; No installation or microphone required</footer>
+</main><script src="tabs.js"></script></body></html>

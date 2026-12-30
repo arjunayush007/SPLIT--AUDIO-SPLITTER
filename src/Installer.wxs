@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="SPLIT" Language="1033" Version="1.0.0" Manufacturer="SPLIT" UpgradeCode="E238DD2C-28E1-4D88-85B6-9986A42D48D6">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SPLIT is installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="AppIcon.exe" SourceFile="SPLIT.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsDir" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="SPLIT">
+            <Component Id="Main" Guid="E5462741-9CE6-4FBD-A2FD-DA2DBAF99075">
+              <RegistryValue Root="HKCU" Key="Software\SPLIT\Setup" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+              <File Id="App" Source="SPLIT.exe"/>
+              <File Source="NAudio.Core.dll"/>
+              <File Source="NAudio.Wasapi.dll"/>
+              <File Source="NAudio-license.txt"/>
+              <File Source="Desktop.html"/>
+              <File Source="desktop.js"/>
+              <File Source="tabs.js"/><File Source="stereo.js"/>
+              <File Source="Tabs.html"/>
+              <File Source="docs\Quickstart.txt"/>
+              <File Source="Choose browser.cmd"/>
+              <RemoveFolder Id="RemoveMain" On="uninstall"/>
+              <RemoveFolder Id="EmptyProgramsOnly" Directory="ProgramsDir" On="uninstall"/>
+            </Component>
+            <Directory Id="DemoDir" Name="demo">
+              <Component Id="Demo" Guid="C6BF8C5A-4D17-443E-A10B-90D3B80FBD5C">
+                <RegistryValue Root="HKCU" Key="Software\SPLIT\Setup" Name="Demo" Type="integer" Value="1" KeyPath="yes"/>
+                <File Source="demo\Left.wav"/><File Source="demo\Right.wav"/>
+                <RemoveFolder Id="RemoveDemo" On="uninstall"/>
+              </Component>
+            </Directory>
+            <Directory Id="MediaDir" Name="MediaControls">
+              <Component Id="Controls" Guid="6344C558-760D-4512-A9BE-6CE0F65592B9">
+                <RegistryValue Root="HKCU" Key="Software\SPLIT\Setup" Name="Controls" Type="integer" Value="1" KeyPath="yes"/>
+                <File Source="MediaControls\manifest.json"/><File Source="MediaControls\bridge.js"/>
+                <File Source="MediaControls\worker.js"/><File Source="MediaControls\player.js"/>
+                <RemoveFolder Id="RemoveControls" On="uninstall"/>
+              </Component>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="Shortcut" Guid="FCAC94EC-0E03-45AD-B21C-2A2F25C28C9A">
+          <RegistryValue Root="HKCU" Key="Software\SPLIT\Setup" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/>
+          <Shortcut Id="LaunchApp" Name="SPLIT" Target="[INSTALLDIR]SPLIT.exe" WorkingDirectory="INSTALLDIR" Icon="AppIcon.exe" Description="Route audio to separate ears or two headphones"/>
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Complete" Title="SPLIT" Level="1">
+      <ComponentRef Id="Main"/><ComponentRef Id="Demo"/><ComponentRef Id="Controls"/><ComponentRef Id="Shortcut"/>
+    </Feature>
+  </Product>
+</Wix>

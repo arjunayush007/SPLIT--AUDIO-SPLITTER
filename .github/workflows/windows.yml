@@ -1,0 +1,23 @@
+name: Windows build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: .\build.cmd installer
+      - run: .\test.cmd
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install chromium --no-shell
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPLIT-Windows
+          path: dist/*.msi
+          if-no-files-found: error

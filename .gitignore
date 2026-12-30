@@ -1,0 +1,17 @@
+.deps/
+dist/
+node_modules/
+*.exe
+*.dll
+*.msi
+*.pdb
+*.wixobj
+*.wixpdb
+*.log
+*.user
+.vs/
+.env*
+Thumbs.db
+Desktop.ini
+test-results/
+playwright-report/
